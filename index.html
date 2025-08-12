@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>The JS End Game - Complete & Deep JS Learning Playground</title>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3627080936835023"
+     crossorigin="anonymous"></script>
+     
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+<style>
+    
+
+
+
+  body {
+    font-family: 'Inter', sans-serif;
+    transition: background-color 0.3s, color 0.3s;
+  }
+  .dark body {
+    background-color: #1e293b;
+    color: #f8fafc;
+  }
+  #code-editor {
+  background-color: white; /* or use bg-white in Tailwind */
+  color: #111827; /* Tailwind's gray-900 - dark text */
+  font-family: monospace;
+}
+
+  #code-editor {
+    font-family: 'Fira Code', monospace, monospace;
+    font-size: 1rem;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    resize: vertical;
+    min-height: 220px;
+    max-height: 420px;
+    background-color: #f9fafb;
+    border: 1px solid #ddd;
+    border-radius: 0.5rem;
+    padding: 1rem;
+    outline-offset: 2px;
+    outline-color: #6366f1;
+    transition: background-color 0.3s, color 0.3s;
+  }
+  .dark #code-editor {
+    background-color: #334155;
+    color: #e0e7ff;
+    border-color: #4f46e5;
+  }
+  #line-numbers {
+    font-family: monospace;
+    user-select: none;
+    padding: 1rem 0.5rem 1rem 0;
+    color: #9ca3af;
+    text-align: right;
+    line-height: 1.5;
+  }
+  .dark #line-numbers {
+    color: #cbd5e1;
+  }
+  .active {
+    background-color: #6366f1;
+    color: white;
+    font-weight: 600;
+  }
+  .success {
+    color: #16a34a;
+    font-weight: 600;
+  }
+  .error {
+    color: #dc2626;
+    font-weight: 600;
+  }
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background-color: #6366f1;
+    border-radius: 10px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+  .dark ::-webkit-scrollbar-thumb {
+    background-color: #a5b4fc;
+  }
+
+
+</style>
+</head>
+
+
+<body class="bg-gray-50 text-gray-900 dark:bg-slate-900 dark:text-gray-200 flex flex-col min-h-screen">
+
+<!-- Header Info Bar -->
+<header class="bg-indigo-600 text-white p-4 text-center shadow-md select-none">
+  <h1 class="text-3xl font-extrabold tracking-wide mb-1">The JS End Game</h1>
+  <p class="max-w-3xl mx-auto text-sm sm:text-base font-light leading-relaxed">
+    Your ultimate platform to <span class="font-semibold">learn JavaScript</span> from <em>absolute basics</em> to <em>advanced concepts</em>.<br/>
+    Write code, run exercises, and master JS with step-by-step explanations.<br/>
+    <span class="italic text-indigo-200">Note: This is a safe sandbox that <strong>does not run real JS globally</strong>, but it's perfect for learning!</span>
+  </p>
+</header>
+
+<main class="flex-grow flex overflow-hidden max-w-7xl mx-auto my-6 rounded-lg shadow-lg bg-white dark:bg-slate-800">
+  <!-- Sidebar Navigation -->
+  <nav id="modules-nav" class="w-72 overflow-y-auto border-r border-gray-200 dark:border-slate-700 p-5 bg-gray-100 dark:bg-slate-900" aria-label="Module navigation"></nav>
+
+  <!-- Content & Editor Area -->
+  <section class="flex flex-col flex-grow p-8 space-y-8">
+    <article id="lesson-section" class="prose max-w-none dark:prose-invert leading-relaxed"></article>
+
+    <!-- Code Editor with Line Numbers -->
+    <div class="flex border border-gray-300 rounded-lg overflow-hidden dark:border-slate-600 shadow-sm">
+      <pre id="line-numbers" class="bg-gray-50 text-gray-900 rounded-lg p-4 overflow-x-auto font-mono dark:bg-gray-800 dark:text-gray-50"><code>some code here</code></pre>
+
+      <textarea
+        id="code-editor"
+        aria-label="JavaScript code editor"
+        spellcheck="false"
+        autocomplete="off"
+        autocorrect="off"
+        autocapitalize="off"
+        class="flex-grow resize-y focus:outline-none px-4 py-4 text-sm leading-6"
+      ></textarea>
+    </div>
+
+    <!-- Controls -->
+    <div class="flex items-center justify-between space-x-6">
+      <div class="flex space-x-3">
+        <button id="run-btn" class="bg-indigo-600 text-white px-5 py-2 rounded-lg hover:bg-indigo-700 focus:ring-2 focus:ring-indigo-400 transition">
+          Run & Check
+        </button>
+        <button id="prev-exercise" class="px-5 py-2 border rounded-lg hover:bg-gray-200 dark:hover:bg-slate-700 disabled:opacity-50" disabled>
+          Previous
+        </button>
+        <button id="next-exercise" class="px-5 py-2 border rounded-lg hover:bg-gray-200 dark:hover:bg-slate-700 disabled:opacity-50" disabled>
+          Next
+        </button>
+      </div>
+      <button id="toggle-hint" aria-expanded="false" class="text-indigo-600 hover:text-indigo-900 dark:text-indigo-300 dark:hover:text-indigo-500 underline focus:outline-none transition">
+        Show Hint
+      </button>
+    </div>
+
+    <!-- Hint and Feedback -->
+    <div class="flex flex-col space-y-1 min-h-[3rem]">
+      <p id="hint-text" class="text-gray-600 dark:text-gray-300 italic" hidden></p>
+      <p id="feedback" role="alert" aria-live="polite" class="font-semibold"></p>
+    </div>
+
+    <!-- Progress Bar -->
+    <div aria-label="Progress Bar" class="w-full h-4 bg-gray-300 rounded-full overflow-hidden dark:bg-slate-700" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" title="Progress">
+      <div id="progress-bar" class="h-4 bg-indigo-600 rounded-full transition-all duration-300 ease-in-out" style="width: 0%;"></div>
+    </div>
+  </section>
+
+  <!-- Dark Mode Toggle -->
+  <button id="dark-mode-toggle" aria-pressed="false" title="Toggle dark mode" class="absolute top-5 right-5 bg-indigo-600 text-white rounded-full px-4 py-2 text-sm shadow-lg hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-400 select-none transition dark:bg-indigo-500">
+    🌙 Dark Mode
+  </button>
+</main>
+
+<script>
+  const modules = [
+    {
+      id: "intro",
+      title: "Introduction & Setup",
+      lessons: [
+        {
+          content: `
+            <h2>Welcome to JavaScript</h2>
+            <p>JavaScript is the programming language of the web, enabling interactivity and dynamic content.</p>
+            <p>This platform will guide you through every core concept, from basics like variables to advanced topics like async programming.</p>
+            <p>In each lesson, read the explanation, study the code example, then try the exercise by editing and running the code.</p>
+            <p>Let's start your journey!</p>
+          `,
+          exercise: {
+            starterCode: `console.log("Welcome to The JS End Game!");`,
+            validator: output => output.some(line => line.includes("Welcome")),
+            hint: "Simply run the starter code to see the welcome message."
+          }
+        }
+      ]
+    },
+    {
+      id: "variables-data-types",
+      title: "Variables & Data Types",
+      lessons: [
+        {
+          content: `
+            <h2>Variables in JavaScript</h2>
+            <p>Variables store information that can be used and manipulated. You declare variables using <code>var</code>, <code>let</code>, or <code>const</code>.</p>
+            <ul>
+              <li><strong>var</strong>: function-scoped (legacy, avoid in modern code)</li>
+              <li><strong>let</strong>: block-scoped, mutable</li>
+              <li><strong>const</strong>: block-scoped, immutable binding</li>
+            </ul>
+            <p>Example:</p>
+            <pre><code>let age = 25;\nconst name = "Alice";\nvar oldVar = true;</code></pre>
+          `,
+          exercise: {
+            starterCode: `let age = 30;\nconst name = "Bob";\nconsole.log(name + " is " + age + " years old.");`,
+            validator: output => output.some(line => line.includes("Bob")) && output.some(line => line.includes("30")),
+            hint: "Use variables and console.log to print a message."
+          }
+        },
+        {
+          content: `
+            <h2>JavaScript Data Types</h2>
+            <p>JavaScript has several primitive data types:</p>
+            <ul>
+              <li><code>Number</code>: e.g., <code>42</code>, <code>3.14</code></li>
+              <li><code>String</code>: text, e.g., <code>"Hello"</code></li>
+              <li><code>Boolean</code>: <code>true</code> or <code>false</code></li>
+              <li><code>null</code>: intentional absence of any object value</li>
+              <li><code>undefined</code>: variable declared but not assigned</li>
+              <li><code>Symbol</code>: unique identifiers</li>
+              <li><code>BigInt</code>: for large integers beyond Number limits</li>
+            </ul>
+            <p>Example:</p>
+            <pre><code>let aNumber = 10;\nlet aString = "Text";\nlet aBoolean = false;\nlet emptyValue = null;</code></pre>
+          `,
+          exercise: {
+            starterCode: `let myNumber = 100;\nlet myString = "JS";\nlet myBool = true;\nconsole.log(typeof myNumber);\nconsole.log(typeof myString);\nconsole.log(typeof myBool);`,
+            validator: output => output.includes("number") && output.includes("string") && output.includes("boolean"),
+            hint: "Use typeof operator to check variable types."
+          }
+        }
+      ]
+    },
+    {
+      id: "operators",
+      title: "Operators",
+      lessons: [
+        {
+          content: `
+            <h2>Operators Overview</h2>
+            <p>Operators are symbols or keywords that perform operations on operands.</p>
+            <p>Common operator categories include:</p>
+            <ul>
+              <li><strong>Arithmetic:</strong> +, -, *, /, %, ++, --</li>
+              <li><strong>Assignment:</strong> =, +=, -=, *=, /=</li>
+              <li><strong>Comparison:</strong> ==, ===, !=, !==, >, <, >=, <=</li>
+              <li><strong>Logical:</strong> &&, ||, !</li>
+              <li><strong>String:</strong> + for concatenation</li>
+            </ul>
+            <p>Example:</p>
+            <pre><code>let x = 5;\nlet y = 10;\nlet sum = x + y;\nconsole.log(sum); // 15</code></pre>
+          `,
+          exercise: {
+            starterCode: `let a = 10;\nlet b = 3;\nconsole.log(a % b);`,
+            validator: output => output.some(line => line.trim() === "1"),
+            hint: "Use the modulo operator (%) to get remainder."
+          }
+        },
+        {
+          content: `
+            <h2>Comparison & Logical Operators</h2>
+            <p>Comparison operators compare values and return booleans.</p>
+            <pre><code>console.log(5 > 3);  // true\nconsole.log(5 === "5"); // false (strict equality)</code></pre>
+            <p>Logical operators combine boolean values.</p>
+            <pre><code>console.log(true && false); // false\nconsole.log(true || false); // true\nconsole.log(!true); // false</code></pre>
+          `,
+          exercise: {
+            starterCode: `console.log(7 >= 7);\nconsole.log(false || true);\nconsole.log(!false);`,
+            validator: output => output.includes("true") && output.includes("false"),
+            hint: "Use comparison and logical operators to evaluate expressions."
+          }
+        }
+      ]
+    },
+    {
+      id: "control-flow",
+      title: "Control Flow",
+      lessons: [
+        {
+          content: `
+            <h2>If, Else & Else If</h2>
+            <p>Control the flow of your program by conditionally executing code.</p>
+            <pre><code>let score = 85;\nif (score >= 90) {\n  console.log("A grade");\n} else if (score >= 75) {\n  console.log("B grade");\n} else {\n  console.log("Try harder");\n}</code></pre>
+          `,
+          exercise: {
+            starterCode: `let temperature = 30;\nif (temperature > 25) {\n  console.log("Hot");\n} else {\n  console.log("Cold");\n}`,
+            validator: output => output.some(line => line.includes("Hot")),
+            hint: "Use if-else to check temperature."
+          }
+        },
+        {
+          content: `
+            <h2>Switch Statement</h2>
+            <p>A cleaner way to check multiple possible values.</p>
+            <pre><code>let day = "Monday";\nswitch (day) {\n  case "Monday":\n    console.log("Start of week");\n    break;\n  case "Friday":\n    console.log("Weekend coming!");\n    break;\n  default:\n    console.log("Midweek");\n}</code></pre>
+          `,
+          exercise: {
+            starterCode: `let fruit = "Apple";\nswitch (fruit) {\n  case "Banana":\n    console.log("Yellow fruit");\n    break;\n  case "Apple":\n    console.log("Red or green fruit");\n    break;\n  default:\n    console.log("Unknown fruit");\n}`,
+            validator: output => output.some(line => line.includes("Red or green fruit")),
+            hint: "Use switch to match fruit and print description."
+          }
+        }
+      ]
+    },
+    {
+      id: "loops",
+      title: "Loops & Iteration",
+      lessons: [
+        {
+          content: `
+            <h2>For Loop</h2>
+            <p>Repeat code a fixed number of times.</p>
+            <pre><code>for (let i = 0; i < 5; i++) {\n  console.log(i);\n}</code></pre>
+          `,
+          exercise: {
+            starterCode: `for (let i = 1; i <= 3; i++) {\n  console.log(i);\n}`,
+            validator: output => ["1", "2", "3"].every(n => output.some(line => line.trim() === n)),
+            hint: "Use a for loop to print 1 to 3."
+          }
+        },
+        {
+          content: `
+            <h2>While Loop</h2>
+            <p>Repeat while a condition is true.</p>
+            <pre><code>let i = 0;\nwhile (i < 3) {\n  console.log(i);\n  i++;\n}</code></pre>
+          `,
+          exercise: {
+            starterCode: `let i = 1;\nwhile (i <= 3) {\n  console.log(i);\n  i++;\n}`,
+            validator: output => ["1", "2", "3"].every(n => output.some(line => line.trim() === n)),
+            hint: "Use while loop to print 1 to 3."
+          }
+        },
+        {
+          content: `
+            <h2>Do...While Loop</h2>
+            <p>Runs at least once, then repeats while condition true.</p>
+            <pre><code>let i = 0;\ndo {\n  console.log(i);\n  i++;\n} while(i < 3);</code></pre>
+          `,
+          exercise: {
+            starterCode: `let i = 1;\ndo {\n  console.log(i);\n  i++;\n} while (i <= 3);`,
+            validator: output => ["1", "2", "3"].every(n => output.some(line => line.trim() === n)),
+            hint: "Use do...while to print 1 to 3."
+          }
+        }
+      ]
+    },
+    {
+      id: "functions",
+      title: "Functions & Scope",
+      lessons: [
+        {
+          content: `
+            <h2>Function Declaration</h2>
+            <p>Functions are reusable blocks of code.</p>
+            <pre><code>function greet(name) {\n  return "Hello, " + name + "!";\n}\nconsole.log(greet("Alice"));</code></pre>
+          `,
+          exercise: {
+            starterCode: `function add(a, b) {\n  return a + b;\n}\nconsole.log(add(5, 3));`,
+            validator: output => output.some(line => line.trim() === "8"),
+            hint: "Write a function that adds two numbers."
+          }
+        },
+        {
+          content: `
+            <h2>Function Expressions & Arrow Functions</h2>
+            <p>Functions can be assigned to variables and written concisely.</p>
+            <pre><code>const multiply = (x, y) => x * y;\nconsole.log(multiply(4, 6));</code></pre>
+          `,
+          exercise: {
+            starterCode: `const square = n => n * n;\nconsole.log(square(5));`,
+            validator: output => output.some(line => line.trim() === "25"),
+            hint: "Use arrow function syntax."
+          }
+        },
+        {
+          content: `
+            <h2>Scope & Closures</h2>
+            <p>Variables declared inside functions are not accessible outside.</p>
+            <pre><code>function outer() {\n  let count = 0;\n  return function() {\n    count++;\n    console.log(count);\n  };\n}\nconst counter = outer();\ncounter();\ncounter();</code></pre>
+          `,
+          exercise: {
+            starterCode: `function makeAdder(x) {\n  return function(y) {\n    return x + y;\n  };\n}\nconst add5 = makeAdder(5);\nconsole.log(add5(3));`,
+            validator: output => output.some(line => line.trim() === "8"),
+            hint: "Use closures to remember x."
+          }
+        }
+      ]
+    },
+    {
+      id: "arrays",
+      title: "Arrays & Iteration",
+      lessons: [
+        {
+          content: `
+            <h2>Arrays Basics</h2>
+            <p>Arrays store ordered collections of values.</p>
+            <pre><code>const arr = [1, 2, 3, "hello"];\nconsole.log(arr[2]);</code></pre>
+          `,
+          exercise: {
+            starterCode: `const fruits = ["apple", "banana", "cherry"];\nconsole.log(fruits[1]);`,
+            validator: output => output.some(line => line.toLowerCase().includes("banana")),
+            hint: "Access elements by index."
+          }
+        },
+        {
+          content: `
+            <h2>Array Methods</h2>
+            <p>Useful methods: <code>push</code>, <code>pop</code>, <code>shift</code>, <code>unshift</code>, <code>forEach</code>, <code>map</code>.</p>
+            <pre><code>let numbers = [1, 2, 3];\nnumbers.push(4);\nnumbers.forEach(n => console.log(n));</code></pre>
+          `,
+          exercise: {
+            starterCode: `let arr = [1, 2];\narr.push(3);\nconsole.log(arr.length);`,
+            validator: output => output.some(line => line.trim() === "3"),
+            hint: "Use push to add element."
+          }
+        }
+      ]
+    },
+    {
+      id: "objects",
+      title: "Objects & JSON",
+      lessons: [
+        {
+          content: `
+            <h2>Objects</h2>
+            <p>Objects store key-value pairs.</p>
+            <pre><code>const person = { name: "Alice", age: 30 };\nconsole.log(person.name);</code></pre>
+          `,
+          exercise: {
+            starterCode: `const car = { make: "Toyota", model: "Camry" };\nconsole.log(car.model);`,
+            validator: output => output.some(line => line.toLowerCase().includes("camry")),
+            hint: "Access object properties using dot notation."
+          }
+        },
+        {
+          content: `
+            <h2>JSON</h2>
+            <p>JavaScript Object Notation is a format to store and exchange data.</p>
+            <pre><code>const jsonString = '{"name":"Alice","age":30}';\nconst obj = JSON.parse(jsonString);\nconsole.log(obj.age);</code></pre>
+          `,
+          exercise: {
+            starterCode: `const str = '{"x":10,"y":20}';\nconst point = JSON.parse(str);\nconsole.log(point.x + point.y);`,
+            validator: output => output.some(line => line.trim() === "30"),
+            hint: "Parse JSON string into object."
+          }
+        }
+      ]
+    },
+    {
+      id: "es6-features",
+      title: "ES6 & Beyond",
+      lessons: [
+        {
+          content: `
+            <h2>let & const</h2>
+            <p>Block scoped variables, replacing var.</p>
+            <pre><code>let a = 10;\nconst b = 20;\na = 15; // valid\n// b = 25; // error</code></pre>
+          `,
+          exercise: {
+            starterCode: `let x = 5;\nconst y = 10;\nconsole.log(x + y);`,
+            validator: output => output.some(line => line.trim() === "15"),
+            hint: "Use let and const properly."
+          }
+        },
+        {
+          content: `
+            <h2>Arrow Functions</h2>
+            <p>Shorter function syntax with lexical <code>this</code>.</p>
+            <pre><code>const sum = (x, y) => x + y;\nconsole.log(sum(3, 4));</code></pre>
+          `,
+          exercise: {
+            starterCode: `const greet = name => "Hi " + name;\nconsole.log(greet("Sam"));`,
+            validator: output => output.some(line => line.includes("Hi Sam")),
+            hint: "Use arrow functions."
+          }
+        },
+        {
+          content: `
+            <h2>Destructuring</h2>
+            <p>Extract values from arrays or objects.</p>
+            <pre><code>const [a, b] = [1, 2];\nconst {name, age} = {name:"Sam", age:40};\nconsole.log(a, b, name, age);</code></pre>
+          `,
+          exercise: {
+            starterCode: `const {x, y} = {x:10, y:20};\nconsole.log(x + y);`,
+            validator: output => output.some(line => line.trim() === "30"),
+            hint: "Use destructuring assignment."
+          }
+        },
+        {
+          content: `
+            <h2>Template Literals</h2>
+            <p>Backticks allow multi-line strings and interpolation.</p>
+            <pre><code>let name = "Bob";\nconsole.log(\`Hello, \${name}!\`);</code></pre>
+          `,
+          exercise: {
+            starterCode: `const a = 5;\nconst b = 10;\nconsole.log(\`Sum is \${a + b}\`);`,
+            validator: output => output.some(line => line.includes("Sum is 15")),
+            hint: "Use template literals with backticks."
+          }
+        },
+        {
+          content: `
+            <h2>Spread & Rest</h2>
+            <p>Spread expands arrays/objects, rest collects arguments.</p>
+            <pre><code>const arr1 = [1, 2];\nconst arr2 = [...arr1, 3];\nconsole.log(arr2);</code></pre>
+          `,
+          exercise: {
+            starterCode: `function sum(...nums) {\n  return nums.reduce((a, b) => a + b, 0);\n}\nconsole.log(sum(1,2,3));`,
+            validator: output => output.some(line => line.trim() === "6"),
+            hint: "Use rest parameter to collect arguments."
+          }
+        },
+        {
+          content: `
+            <h2>Modules (Note)</h2>
+            <p>JS modules allow code splitting, using <code>export</code> and <code>import</code>.</p>
+            <p><em>Not runnable here but understand the syntax.</em></p>
+            <pre><code>// export.js\nexport function greet() { return "Hi"; }\n\n// import.js\nimport { greet } from './export.js';\nconsole.log(greet());</code></pre>
+          `,
+          exercise: {
+            starterCode: `console.log("Modules are for code organization.");`,
+            validator: output => output.some(line => line.includes("Modules")),
+            hint: "Modules split code into files."
+          }
+        }
+      ]
+    },
+    {
+      id: "advanced",
+      title: "Advanced Concepts",
+      lessons: [
+        {
+          content: `
+            <h2>Closures</h2>
+            <p>A closure is a function having access to variables from its outer scope.</p>
+            <pre><code>function outer() {\n  let count = 0;\n  return function() {\n    count++;\n    return count;\n  };\n}\nconst counter = outer();\nconsole.log(counter());\nconsole.log(counter());</code></pre>
+          `,
+          exercise: {
+            starterCode: `function makeCounter() {\n  let c = 0;\n  return function() {\n    c++;\n    return c;\n  };\n}\nconst counter = makeCounter();\nconsole.log(counter());\nconsole.log(counter());`,
+            validator: output => output[0] === "1" && output[1] === "2",
+            hint: "Use closure to keep track of count."
+          }
+        },
+        {
+          content: `
+            <h2>Promises</h2>
+            <p>Promises represent the eventual result of an asynchronous operation.</p>
+            <pre><code>const p = new Promise(resolve => setTimeout(() => resolve("Done"), 1000));\np.then(console.log);</code></pre>
+          `,
+          exercise: {
+            starterCode: `const p = new Promise(resolve => setTimeout(() => resolve("Success"), 500));\np.then(console.log);`,
+            validator: output => output.some(line => line.includes("Success")),
+            hint: "Use Promise.then to handle success."
+          }
+        },
+        {
+          content: `
+            <h2>Async/Await</h2>
+            <p>Async functions make asynchronous code look synchronous.</p>
+            <pre><code>async function run() {\n  const result = await new Promise(resolve => setTimeout(() => resolve("Done"), 1000));\n  console.log(result);\n}\nrun();</code></pre>
+          `,
+          exercise: {
+            starterCode: `async function f() {\n  return "Hello";\n}\nf().then(console.log);`,
+            validator: output => output.some(line => line.includes("Hello")),
+            hint: "Use async function and await keyword."
+          }
+        },
+        {
+          content: `
+            <h2>Event Loop & Callbacks</h2>
+            <p>JS is single-threaded, but handles async with an event loop.</p>
+            <pre><code>console.log("Start");\nsetTimeout(() => console.log("Timeout"), 0);\nconsole.log("End");</code></pre>
+          `,
+          exercise: {
+            starterCode: `console.log("A");\nsetTimeout(() => console.log("B"), 0);\nconsole.log("C");`,
+            validator: output => {
+              const arr = ["A","C","B"];
+              let idx = 0;
+              return arr.every(v => output.some(line => line.includes(v)));
+            },
+            hint: "Async callbacks run after current code finishes."
+          }
+        },
+        {
+          content: `
+            <h2>Classes & Inheritance</h2>
+            <p>ES6 classes simplify creating objects and inheritance.</p>
+            <pre><code>class Animal {\n  constructor(name) {\n    this.name = name;\n  }\n  speak() {\n    console.log(this.name + " makes noise.");\n  }\n}\nclass Dog extends Animal {\n  speak() {\n    console.log(this.name + " barks.");\n  }\n}\nconst d = new Dog("Rex");\nd.speak();</code></pre>
+          `,
+          exercise: {
+            starterCode: `class Person {\n  constructor(name) {\n    this.name = name;\n  }\n  greet() {\n    console.log("Hello " + this.name);\n  }\n}\nconst p = new Person("Sam");\np.greet();`,
+            validator: output => output.some(line => line.includes("Hello Sam")),
+            hint: "Use class syntax and methods."
+          }
+        },
+        {
+          content: `
+            <h2>Error Handling</h2>
+            <p>Handle runtime errors gracefully with try/catch.</p>
+            <pre><code>try {\n  throw new Error("Oops!");\n} catch (e) {\n  console.log(e.message);\n}</code></pre>
+          `,
+          exercise: {
+            starterCode: `try {\n  throw new Error("Fail");\n} catch (e) {\n  console.log(e.message);\n}`,
+            validator: output => output.some(line => line.includes("Fail")),
+            hint: "Use try and catch block."
+          }
+        },
+        {
+          content: `
+            <h2>Prototypes & Inheritance</h2>
+            <p>JavaScript uses prototypes for inheritance.</p>
+            <pre><code>function Person(name) {\n  this.name = name;\n}\nPerson.prototype.greet = function() {\n  console.log("Hi " + this.name);\n};\nlet p = new Person("Bob");\np.greet();</code></pre>
+          `,
+          exercise: {
+            starterCode: `function Animal(type) {\n  this.type = type;\n}\nAnimal.prototype.speak = function() {\n  console.log(this.type + " makes noise");\n};\nconst dog = new Animal("Dog");\ndog.speak();`,
+            validator: output => output.some(line => line.includes("Dog makes noise")),
+            hint: "Add methods to prototype to share."
+          }
+        }
+      ]
+    }
+  ];
+
+  let currentModuleIndex = 0;
+  let currentLessonIndex = 0;
+
+  const nav = document.getElementById("modules-nav");
+  const lessonSection = document.getElementById("lesson-section");
+  const codeEditor = document.getElementById("code-editor");
+  const lineNumbers = document.getElementById("line-numbers");
+  const runBtn = document.getElementById("run-btn");
+  const prevBtn = document.getElementById("prev-exercise");
+  const nextBtn = document.getElementById("next-exercise");
+  const hintBtn = document.getElementById("toggle-hint");
+  const hintText = document.getElementById("hint-text");
+  const feedback = document.getElementById("feedback");
+  const progressBar = document.getElementById("progress-bar");
+  const darkToggle = document.getElementById("dark-mode-toggle");
+
+  function updateLineNumbers() {
+    const lines = codeEditor.value.split("\n").length;
+    let numbers = "";
+    for (let i = 1; i <= lines; i++) numbers += i + "\n";
+    lineNumbers.textContent = numbers;
+  }
+
+  function renderNav() {
+    nav.innerHTML = "";
+    modules.forEach((mod, idx) => {
+      const btn = document.createElement("button");
+      btn.textContent = mod.title;
+      btn.className = "w-full text-left py-3 px-4 mb-3 rounded-lg hover:bg-indigo-100 dark:hover:bg-indigo-800 focus:outline-indigo-500 transition";
+      if (idx === currentModuleIndex) {
+        btn.classList.add("active");
+        btn.setAttribute("aria-current", "page");
+      } else {
+        btn.removeAttribute("aria-current");
+      }
+      btn.onclick = () => {
+        currentModuleIndex = idx;
+        currentLessonIndex = 0;
+        renderLesson();
+        renderNav();
+        feedback.textContent = "";
+        feedback.className = "";
+      };
+      nav.appendChild(btn);
+    });
+  }
+
+  function renderLesson() {
+    const lesson = modules[currentModuleIndex].lessons[currentLessonIndex];
+    lessonSection.innerHTML = lesson.content;
+    codeEditor.value = lesson.exercise.starterCode;
+    updateLineNumbers();
+    feedback.textContent = "";
+    feedback.className = "";
+    hintText.textContent = lesson.exercise.hint;
+    hintText.hidden = true;
+    hintBtn.setAttribute("aria-expanded", "false");
+    hintBtn.textContent = "Show Hint";
+
+    prevBtn.disabled = currentLessonIndex === 0;
+    nextBtn.disabled = currentLessonIndex === modules[currentModuleIndex].lessons.length - 1;
+    if (modules[currentModuleIndex].lessons.length === 1) {
+      prevBtn.disabled = true;
+      nextBtn.disabled = true;
+    }
+  }
+
+  function validateOutput(userOutput) {
+    try {
+      const validator = modules[currentModuleIndex].lessons[currentLessonIndex].exercise.validator;
+      return validator(userOutput);
+    } catch {
+      return false;
+    }
+  }
+
+  codeEditor.addEventListener("input", () => {
+    updateLineNumbers();
+    hintText.hidden = true;
+    hintBtn.setAttribute("aria-expanded", "false");
+    hintBtn.textContent = "Show Hint";
+    feedback.textContent = "";
+    feedback.className = "";
+  });
+
+  runBtn.addEventListener("click", () => {
+    feedback.textContent = "";
+    try {
+      const output = [];
+      const consoleLog = (...args) => output.push(args.join(" "));
+      const userFunc = new Function("console", codeEditor.value);
+      userFunc({ log: consoleLog });
+      if (validateOutput(output)) {
+        feedback.textContent = "✅ Correct! Well done.";
+        feedback.className = "success";
+        progressBar.style.width = `${calculateProgress()}%`;
+        progressBar.setAttribute("aria-valuenow", calculateProgress());
+      } else {
+        feedback.textContent = "❌ Not quite right. Try again!";
+        feedback.className = "error";
+      }
+    } catch (e) {
+      feedback.textContent = "⚠️ Error: " + e.message;
+      feedback.className = "error";
+    }
+  });
+
+  prevBtn.addEventListener("click", () => {
+    if (currentLessonIndex > 0) {
+      currentLessonIndex--;
+      renderLesson();
+    }
+  });
+
+  nextBtn.addEventListener("click", () => {
+    if (currentLessonIndex < modules[currentModuleIndex].lessons.length - 1) {
+      currentLessonIndex++;
+      renderLesson();
+    }
+  });
+
+  hintBtn.addEventListener("click", () => {
+    if (hintText.hidden) {
+      hintText.hidden = false;
+      hintBtn.setAttribute("aria-expanded", "true");
+      hintBtn.textContent = "Hide Hint";
+    } else {
+      hintText.hidden = true;
+      hintBtn.setAttribute("aria-expanded", "false");
+      hintBtn.textContent = "Show Hint";
+    }
+  });
+
+  function calculateProgress() {
+    let totalLessons = 0;
+    let passedLessons = 0;
+    modules.forEach(mod => totalLessons += mod.lessons.length);
+    // For demo, progress is based on module and lesson index:
+    passedLessons = modules.slice(0, currentModuleIndex).reduce((sum, mod) => sum + mod.lessons.length, 0) + currentLessonIndex + 1;
+    return Math.floor((passedLessons / totalLessons) * 100);
+  }
+
+  darkToggle.addEventListener("click", () => {
+    if(document.documentElement.classList.contains("dark")) {
+      document.documentElement.classList.remove("dark");
+      darkToggle.textContent = "🌙 Dark Mode";
+      darkToggle.setAttribute("aria-pressed", "false");
+    } else {
+      document.documentElement.classList.add("dark");
+      darkToggle.textContent = "☀️ Light Mode";
+      darkToggle.setAttribute("aria-pressed", "true");
+    }
+  });
+
+  // Initial render
+  renderNav();
+  renderLesson();
+  updateLineNumbers();
+
+</script>
+
+</body>
+</html>
+
+</html>
